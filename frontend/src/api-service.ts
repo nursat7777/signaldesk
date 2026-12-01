@@ -10,6 +10,8 @@ type WireMetric = Omit<Metric, "spend" | "revenue"> & {
   revenue: string;
 };
 export type AuthService = Service & {
+  register?(data: { name: string; email: string; password: string }): Promise<unknown>;
+  login?(data: { email: string; password: string }): Promise<unknown>;
   authStatus(): Promise<{ configured: boolean }>;
   logout(): Promise<void>;
   loginUrl: string;
@@ -114,6 +116,8 @@ export function createApiService(
     updateUser: (id, data) => request(`/users/${segment(id)}`, "PATCH", data),
     setAssignments: (id, clientIds) =>
       request(`/users/${segment(id)}/assignments`, "PUT", { clientIds }),
+    register: (data) => request("/auth/register", "POST", data),
+    login: (data) => request("/auth/login", "POST", data),
     authStatus: () => request("/auth/status"),
     logout: async () => {
       await request("/auth/logout", "POST");
