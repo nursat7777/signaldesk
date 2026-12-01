@@ -54,3 +54,19 @@ Finish PR72 CI and live authentication first; then individually audit Issues,
 verify remaining infrastructure/observability/promotions, record exact external
 blockers and measured completion using a defined verified-requirement denominator.
 No defensible final completion percentage yet.
+
+## Verified checkpoint: PR72 merged and deployed
+
+PR72 merged into main at 98e810e. Final PR CI run46635039851 passed, including
+160 Python,38 frontend,5 PostgreSQL integration,19 Chromium tests, actual Compose,
+observability smoke and restart gates. Local rerun:160/38/19 passed; lint/build
+passed. CloudFormation cfn-lint returned exit0 with no findings.
+Render deployment dep-dc7asl5g1s2s73b1s2s0 succeeded and reported Live.
+Public page visibly offers email/password and Create account without Google.
+Live terminal Playwright could not reach Render (ERR_EMPTY_RESPONSE); this is
+not successful live authentication evidence. Browser can reach the page.
+Live signup/login verification remains pending secure user signup handoff;
+no claim that deployed authentication acceptance is complete yet.
+Issue API audit:30open,39closed (PRs excluded). All30open issue bodies inspected.
+P01/P02 are explicitly deferred post-MVP. Production, immutable promotion,
+cloud account/credits and remotely hosted monitoring remain unverified.
