@@ -66,3 +66,9 @@ This extension preserves the existing application and PostgreSQL schema.
 Real LLM calls remain disabled until separate cost approval. No new live deployment
 is claimed. Executed verification is recorded in
 [_docs/evidence/observability-2026-11-16.md](_docs/evidence/observability-2026-11-16.md).
+
+## Email/password registration — 2026-12-01
+
+Open the sign-in page and choose **New here? Create account**, enter name, email and a new 15–128 character password, then confirm it. Registration creates an isolated workspace with marketer permissions. Existing approved accounts cannot be claimed. Google sign-in remains optional. Email verification and password recovery are not included.
+
+Alembic revision `0002` adds credential hashes without modifying existing users or business data. Local self-verification passed 160 Python tests, 38 frontend tests, production frontend build and 19 Chromium Playwright scenarios. Hosted PostgreSQL/Compose CI and deployment results are tracked in [PR #72](https://github.com/nursat7777/signaldesk/pull/72); do not interpret local checks as independent QA.
