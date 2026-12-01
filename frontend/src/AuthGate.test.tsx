@@ -66,3 +66,26 @@ describe("Production authentication shell", () => {
     await waitFor(() => expect(a.getMe).toHaveBeenCalledTimes(2));
   });
 });
+
+describe('Password registration forms #69', () => {
+  it('validates confirmation before submitting and sends only chosen registration fields', async () => {
+    const a = api();
+    a.login = vi.fn();
+    a.register = vi.fn().mockRejectedValue(new ServiceError('accountUnavailable'));
+    render(<AuthGate api={a}/>);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button',{name:'New here? Create account'}));
+    await user.type(screen.getByLabelText('Name',{exact:true}),'Ada');
+    await user.type(screen.getByLabelText('Email',{exact:true}),'ada@example.test');
+    await user.type(screen.getByLabelText('Password',{exact:true}),'A long test passphrase');
+    await user.type(screen.getByLabelText('Confirm password',{exact:true}),'A different passphrase');
+    await user.click(screen.getByRole('button',{name:'Create account'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Passwords do not match');
+    expect(a.register).not.toHaveBeenCalled();
+    await user.clear(screen.getByLabelText('Confirm password',{exact:true}));
+    await user.type(screen.getByLabelText('Confirm password',{exact:true}),'A long test passphrase');
+    await user.click(screen.getByRole('button',{name:'Create account'}));
+    await waitFor(()=>expect(a.register).toHaveBeenCalledWith({name:'Ada',email:'ada@example.test',password:'A long test passphrase'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent('This email cannot be registered');
+  });
+});

@@ -66,6 +66,7 @@ class MemoryRepository:
     metrics: dict = field(default_factory=dict)
     sessions: dict = field(default_factory=dict)
     oauth_transactions: dict = field(default_factory=dict)
+    password_credentials: dict = field(default_factory=dict)
     lock: RLock = field(default_factory=RLock)
 
     def bootstrap(self, email):
@@ -82,6 +83,12 @@ class MemoryRepository:
         self.sessions[token_hash(token)] = dict(userId=user_id, csrf=csrf, expires=now() + lifetime)
         return token, csrf
 
+
+    def password_get(self, user_id):
+        return self.password_credentials.get(user_id)
+
+    def password_set(self, user_id, encoded):
+        self.password_credentials[user_id] = encoded
 
     def session_get(self, digest):
         return copy.deepcopy(self.sessions.get(digest))

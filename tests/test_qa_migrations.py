@@ -24,7 +24,7 @@ def seed(engine):
 def metric(**changes):
  data=dict(id='m1',campaign_id='p1',date=date(2026,1,2),spend_minor=1025,revenue_minor=3075,impressions=100,clicks=10,leads=2,sales=1,version=1);data.update(changes);return MetricModel(**data)
 def test_fresh_repeat_migration_and_model_parity(migrated):
- names=set(inspect(migrated).get_table_names());assert names=={'alembic_version','clients','users','campaigns','assignments','daily_metrics','sessions','oauth_transactions'}
+ names=set(inspect(migrated).get_table_names());assert names=={'alembic_version','clients','users','campaigns','assignments','daily_metrics','sessions','oauth_transactions','password_credentials'}
  with migrated.connect() as conn:assert compare_metadata(MigrationContext.configure(conn),Base.metadata)==[]
  cols={c['name']:str(c['type']) for c in inspect(migrated).get_columns('daily_metrics')}
  assert cols['spend_minor']=='BIGINT' and cols['revenue_minor']=='BIGINT'

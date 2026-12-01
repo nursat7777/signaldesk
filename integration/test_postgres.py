@@ -81,3 +81,22 @@ def test_sqlite_import_preserves_values_and_refuses_nonempty(pg_url,tmp_path,mon
     with repo.engine.connect() as connection:
         assert connection.scalar(text('SELECT count(*) FROM sessions')) == 0
     repo.engine.dispose()
+
+
+def test_postgres_password_registration_and_reopened_login(pg_url):
+    from tests.test_password_auth import PASSWORD, ORIGIN, signup
+    repo=SQLRepository(pg_url)
+    with TestClient(create_app(Settings(database_url=pg_url),repo)) as client:
+        response=signup(client)
+        assert response.status_code==201
+        uid=response.json()['id']
+        own=client.get('/api/clients').json()
+        assert len(own)==1 and response.json()['clientIds']==[own[0]['id']]
+    repo.engine.dispose()
+    reopened=SQLRepository(pg_url)
+    with TestClient(create_app(Settings(database_url=pg_url),reopened)) as client:
+        response=client.post('/api/auth/login',headers=ORIGIN,json={'email':'new@example.test','password':PASSWORD})
+        assert response.status_code==200 and response.json()['id']==uid
+        with reopened.lock:
+            assert reopened.password_get(uid).startswith('pbkdf2_sha256$600000$')
+    reopened.engine.dispose()

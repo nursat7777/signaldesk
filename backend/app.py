@@ -125,6 +125,8 @@ def create_app(settings=None, repository=None, telemetry=None):
         response.set_cookie(COOKIE, token, max_age=settings.session_seconds, httponly=True,
                             secure=settings.secure_cookies, samesite='lax')
         return response
+    from .password_auth import router as password_router
+    app.include_router(password_router())
     from .domain import router
     app.include_router(router())
     from .reporting import router as report_router

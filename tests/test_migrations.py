@@ -30,7 +30,7 @@ def metric(key='m1'):
     return MetricModel(id=key,campaign_id='p1',date=date(2026,1,1),spend_minor=10,revenue_minor=30,impressions=1,clicks=5,leads=0,sales=7,version=1)
 
 def test_fresh_repeat_migration_and_relations(engine):
-    assert set(inspect(engine).get_table_names())=={'alembic_version','clients','users','assignments','campaigns','daily_metrics','sessions','oauth_transactions'}
+    assert set(inspect(engine).get_table_names())=={'alembic_version','clients','users','assignments','campaigns','daily_metrics','sessions','oauth_transactions','password_credentials'}
     with Session(engine) as session:
         seed(session)
         session.add_all([AssignmentModel(user_id='u1',client_id='c1'),metric(),SessionModel(token_hash='hash',user_id='u1',csrf='csrf',expires=9999999999)])
