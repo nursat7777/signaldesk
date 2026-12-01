@@ -1,5 +1,4 @@
-# Render Blueprint is not direct Docker Compose deployment.
-# No account or resource is provisioned merely by committing this file.
+
 services:
   - type: web
     name: signaldesk
