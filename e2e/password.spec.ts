@@ -37,7 +37,10 @@ test('E19 #71 password sign-in rejects wrong credentials and logout revokes sess
   await page.getByLabel('Password',{exact:true}).fill(password);
   await page.getByLabel('Confirm password',{exact:true}).fill(password);
   await page.getByRole('button',{name:'Create account',exact:true}).click();
-  await page.getByRole('button',{name:'Sign out',exact:true}).click();
+  await Promise.all([
+    page.waitForResponse(r => r.url().endsWith('/api/auth/logout') && r.request().method() === 'POST').then(r => expect(r.status()).toBe(204)),
+    page.getByRole('button',{name:'Sign out',exact:true}).click(),
+  ]);
   await page.getByRole('button',{name:'Already registered? Sign in',exact:true}).click();
   await page.getByLabel('Email',{exact:true}).fill(email);
   await page.getByLabel('Password',{exact:true}).fill('Wrong password long enough');
@@ -48,6 +51,9 @@ test('E19 #71 password sign-in rejects wrong credentials and logout revokes sess
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Performance intelligence',exact:true})).toBeVisible();
   await page.reload();
-  await page.getByRole('button',{name:'Sign out',exact:true}).click();
+  await Promise.all([
+    page.waitForResponse(r => r.url().endsWith('/api/auth/logout') && r.request().method() === 'POST').then(r => expect(r.status()).toBe(204)),
+    page.getByRole('button',{name:'Sign out',exact:true}).click(),
+  ]);
   expect((await page.request.get('/api/me')).status()).toBe(401);
 });
