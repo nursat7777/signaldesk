@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from .core import ApiError, now, token_hash
 from .database import make_engine
-from .models import AssignmentModel, CampaignModel, ClientModel, MetricModel, OAuthTransactionModel, SessionModel, UserModel
+from .models import AssignmentModel, CampaignModel, ClientModel, MetricModel, OAuthTransactionModel, SessionModel, UserModel, PasswordCredentialModel
 from .reporting import cents, money
 
 MODELS = {'users': UserModel, 'clients': ClientModel, 'campaigns': CampaignModel, 'metrics': MetricModel}
@@ -46,7 +46,7 @@ class SQLRepository:
         self._local=local()
         self.lock=Transaction(self)
         tables=set(inspect(self.engine).get_table_names())
-        if not {'alembic_version','users','clients','campaigns','daily_metrics','sessions','oauth_transactions','assignments'}<=tables:
+        if not {'alembic_version','users','clients','campaigns','daily_metrics','sessions','oauth_transactions','assignments','password_credentials'}<=tables:
             self.engine.dispose()
             raise RuntimeError('Database schema missing: run python -m alembic upgrade head before starting')
     @property
@@ -102,6 +102,11 @@ class SQLRepository:
             self.db.add(SessionModel(token_hash=token_hash(token),user_id=user_id,csrf=csrf,expires=now()+lifetime))
             self._flush()
             return token,csrf
+    def password_get(self,user_id):
+        row=self.db.get(PasswordCredentialModel,user_id)
+        return row.password_hash if row else None
+    def password_set(self,user_id,encoded):
+        self.db.add(PasswordCredentialModel(user_id=user_id,password_hash=encoded));self._flush()
     def session_get(self,digest):
         row=self.db.get(SessionModel,digest)
         return None if row is None else dict(userId=row.user_id,csrf=row.csrf,expires=row.expires)

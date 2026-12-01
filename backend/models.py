@@ -84,3 +84,8 @@ class OAuthTransactionModel(Base):
     state_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     nonce: Mapped[str] = mapped_column(String(64))
     expires: Mapped[float] = mapped_column(Float, index=True)
+
+class PasswordCredentialModel(Base):
+    __tablename__ = 'password_credentials'
+    user_id: Mapped[str] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    password_hash: Mapped[str] = mapped_column(String(256))
